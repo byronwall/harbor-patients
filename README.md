@@ -4,7 +4,7 @@ A fictional practice with 120 patients and 180 care notes. Find the right chart,
 
 ![Harbor patient directory with birth dates, identifiers, conditions and last visits](docs/images/directory.png)
 
-[How I made Harbor](HOW_I_MADE_IT.md) · [Jump to implementation proof](#proof-of-implementation) · [Read the build conversation](https://chatgpt.com/s/cx_6b24ae26d270819192b19338ad5c5250) · [Review the release checks](https://github.com/byronwall/harbor-patients/actions/workflows/check.yml)
+[How I made Harbor](HOW_I_MADE_IT.md) · [Jump to implementation proof](#proof-of-implementation) · [Read the build conversation](https://chatgpt.com/s/cx_6b24bbbe1a948191b53a619f5e4d15a2) · [Review the release checks](https://github.com/byronwall/harbor-patients/actions/workflows/check.yml)
 
 **Total wall-clock time was 2 hours, 30 minutes, 15 seconds.** I counted from my first message at 9:25:39 p.m. to a cutoff of 11:55:54 p.m. Eastern on December 17, 2026. That includes research, design, planning, implementation, testing, CI waits and five minutes for wrap-up.
 

@@ -64,4 +64,4 @@ I wanted a reviewer to be able to check any part of the brief. The [README](READ
 
 ![How I used my skills to go from the brief and product video to a tested release](docs/images/process.svg)
 
-[My messages and the build conversation](https://chatgpt.com/s/cx_6b24ae26d270819192b19338ad5c5250) · [Process diagram](docs/images/process.svg) · [Editable diagram](docs/images/process.draft)
+[My messages and the build conversation](https://chatgpt.com/s/cx_6b24bbbe1a948191b53a619f5e4d15a2) · [Process diagram](docs/images/process.svg) · [Editable diagram](docs/images/process.draft)
