@@ -13,7 +13,7 @@ services:
       timeout: 3s
       retries: 30
   app:
-    image: ${APP_IMAGE:-ghcr.io/byronwall/harbor-patients:1.0.1}
+    image: ${APP_IMAGE:-ghcr.io/byronwall/harbor-patients:1.0.2}
     environment:
       DATABASE_URL: postgresql+psycopg://harbor:${POSTGRES_PASSWORD:-demo}@db/harbor
     depends_on:
