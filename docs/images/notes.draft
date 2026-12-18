@@ -1,0 +1,14 @@
+diagram "One note changes two views" version=1
+subtitle "The API generates the summary on demand from saved facts."
+node form "Patient record\nSave or delete a note" color=blue
+node api "FastAPI\nCheck ownership" color=mint
+node store "PostgreSQL\nCommit the change" color=violet
+node refresh "TanStack Query\nRefresh this patient" color=blue
+node notes "Care notes\nNewest first" color=mint
+node summary "Summary\nProfile and dated events" color=mint
+edge a form -> api
+edge b api -> store
+edge c store -> refresh "Success"
+edge d refresh -> notes
+edge e refresh -> summary
+layout root flow fit=slide

@@ -1,0 +1,16 @@
+diagram "How a fresh practice starts" version=1
+subtitle "Docker Compose starts the database before the application."
+node command "docker compose up" color=blue
+node db "PostgreSQL\nWait for readiness" color=violet
+node image "Harbor image\nFastAPI + React" color=blue
+node init "Apply migrations\nCheck the demo marker" color=mint
+node seed "New volume\nSeed patients and notes" color=mint
+node serve "Open localhost:8000\nBrowse saved records" color=blue
+edge a command -> db
+edge b command -> image
+edge c db -> init
+edge d image -> init
+edge e init -> seed
+edge f seed -> serve
+edge g init -> serve "Already initialized" from=bottom to=left
+layout root flow fit=slide
