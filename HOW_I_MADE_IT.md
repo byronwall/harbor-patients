@@ -40,7 +40,13 @@ The brief suggested one or two. I picked all 14. Codex wrote the app, drove Chro
 
 When I click Add note, I want to start typing. The [browser test](tests/patients.spec.ts) types two lines without clicking the field, saves with ⌘Enter and checks the summary.
 
-I also saw a lot of plain buttons in the source. We’d picked Mantine and then written our own styles for most of the controls. I had Codex move those decisions into the [Mantine theme](web/src/theme.ts). We checked contrast again. The weakest pair of colors for patient initials went from 2.68:1 to just over 5:1.
+## What I caught reading the code
+
+I read all the code. That’s how I caught the Mantine issue. We’d picked a component library, but all 20 buttons in the JSX were plain `<button>` elements. We were writing the styles and handling the form errors ourselves.
+
+> The goal is to work WITH the system, not around or against it.
+
+I had Codex switch to Mantine’s buttons and form controls and move the defaults into the [theme](web/src/theme.ts). We checked contrast again. The weakest color pair for patient initials went from 2.68:1 to just over 5:1.
 
 ## How did I check it?
 
