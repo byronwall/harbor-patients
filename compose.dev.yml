@@ -1,0 +1,26 @@
+services:
+  db:
+    extends: {file: docker-compose.yml, service: db}
+  app:
+    extends: {file: docker-compose.yml, service: app}
+    image: harbor-api:dev
+    build:
+      context: .
+      target: server
+    command: ["sh","-ec","alembic upgrade head && seed --startup && exec uvicorn api.main:app --host 0.0.0.0 --no-access-log --reload --reload-dir api"]
+    volumes:
+      - ./api:/app/api
+    environment:
+      WATCHFILES_FORCE_POLLING: "true"
+  web:
+    build:
+      context: .
+      target: client
+    command: pnpm dev
+    environment:
+      PROXY_TARGET: http://app:8000
+    ports: ["127.0.0.1:5173:5173"]
+    volumes:
+      - ./web:/app/web
+volumes:
+  data:
