@@ -8,6 +8,7 @@ import {
   Badge,
   Avatar,
   createTheme,
+  darken,
   type CSSVariablesResolver,
 } from "@mantine/core";
 
@@ -135,12 +136,12 @@ export const theme = createTheme({
     }),
     Avatar: Avatar.extend({
       defaultProps: { size: 36, radius: "xl" },
-      vars: (_, props) => {
+      vars: (theme, props) => {
         const tone = props.color ?? "grape";
         return {
           root: {
-            "--avatar-color": "var(--mantine-color-" + tone + "-9)",
-            "--avatar-bg": "var(--mantine-color-" + tone + "-1)",
+            "--avatar-color": darken(theme.colors[tone][9], 0.3),
+            "--avatar-bg": `var(--mantine-color-${tone}-1)`,
           },
         };
       },

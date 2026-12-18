@@ -31,5 +31,10 @@ it("keeps a draft after validation and network failures", async () => {
   fireEvent.click(submit);
   expect(await screen.findByText(/Connection lost/)).toBeTruthy();
   expect(screen.getByDisplayValue("Test Patient")).toBeTruthy();
+  expect(fetch).toHaveBeenCalledWith(
+    "/api/patients",
+    expect.objectContaining({ body: expect.stringContaining('"visit":null') }),
+  );
+
   vi.unstubAllGlobals();
 });
