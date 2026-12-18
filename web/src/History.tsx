@@ -93,7 +93,7 @@ function Timeline({
   remove,
 }: {
   notes?: Note[];
-  remove: (n: Note) => void;
+  remove: (n: Note, trigger: HTMLButtonElement) => void;
 }) {
   if (!notes) return <p role="status">Loading notes…</p>;
   return (
@@ -107,7 +107,10 @@ function Timeline({
             })}
           </small>
           <p>{n.text}</p>
-          <button className="plain danger" onClick={() => remove(n)}>
+          <button
+            className="plain danger"
+            onClick={(event) => remove(n, event.currentTarget)}
+          >
             <Trash2 />
             Delete note
           </button>
@@ -119,7 +122,14 @@ function Timeline({
 }
 export default function History({ patient }: { patient: Patient }) {
   const [adding, open] = useState(false);
-  const [removing, confirm] = useState<Note>();
+  const [removing, confirm] = useState<{
+    note: Note;
+    trigger: HTMLButtonElement;
+  }>();
+  function cancelRemoval() {
+    confirm(undefined);
+    removing?.trigger.focus({ preventScroll: true });
+  }
   const [saved, setSaved] = useState(false);
   const cache = useQueryClient();
   const base = "/patients/" + patient.id;
@@ -154,7 +164,10 @@ export default function History({ patient }: { patient: Patient }) {
         {notes.error ? (
           <Failure error={notes.error} retry={notes.refetch} />
         ) : (
-          <Timeline notes={notes.data} remove={confirm} />
+          <Timeline
+            notes={notes.data}
+            remove={(note, trigger) => confirm({ note, trigger })}
+          />
         )}
       </section>
       <section className="summary">
@@ -179,17 +192,18 @@ export default function History({ patient }: { patient: Patient }) {
       )}
       <Modal
         opened={!!removing}
-        onClose={() => confirm(undefined)}
+        returnFocus={false}
+        onClose={cancelRemoval}
         title={"Delete note · " + patient.name}
       >
-        <p>{removing?.text}</p>
+        <p>{removing?.note.text}</p>
         {remove.error && <p role="alert">{remove.error.message}</p>}
         <div className="actions">
-          <button onClick={() => confirm(undefined)}>Cancel</button>
+          <button onClick={cancelRemoval}>Cancel</button>
           <button
             className="remove"
             disabled={remove.isPending}
-            onClick={() => removing && remove.mutate(removing.id)}
+            onClick={() => removing && remove.mutate(removing.note.id)}
           >
             Delete note
           </button>

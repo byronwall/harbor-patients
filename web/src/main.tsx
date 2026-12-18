@@ -52,7 +52,14 @@ function Shell() {
           </div>
         </div>
       </aside>
-      <main>
+      <main
+        onClickCapture={(event) => {
+          document.documentElement.toggleAttribute(
+            "data-pointer",
+            event.detail > 0,
+          );
+        }}
+      >
         <header>
           <div>
             <Link to="/">Workspace</Link> <span>/</span>{" "}
@@ -88,7 +95,16 @@ function Shell() {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <MantineProvider defaultColorScheme="light">
+  <MantineProvider
+    defaultColorScheme="light"
+    theme={{
+      respectReducedMotion: true,
+      components: {
+        Drawer: { defaultProps: { transitionProps: { duration: 0 } } },
+        Modal: { defaultProps: { transitionProps: { duration: 0 } } },
+      },
+    }}
+  >
     <QueryClientProvider client={cache}>
       <BrowserRouter>
         <Shell />

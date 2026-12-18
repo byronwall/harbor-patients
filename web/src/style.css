@@ -524,6 +524,31 @@ li p {
   background: #893c43;
   color: white;
 }
+/* Drawers mount open. Start the panel and backdrop together on their first paint. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-pointer]
+    :is(
+      .mantine-Drawer-content,
+      .mantine-Drawer-overlay,
+      .mantine-Modal-content,
+      .mantine-Modal-overlay
+    ) {
+    transition-property: transform, opacity;
+    transition-duration: 160ms;
+    transition-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+    @starting-style {
+      opacity: 0;
+    }
+  }
+  @starting-style {
+    [data-pointer] .mantine-Drawer-content {
+      transform: translateX(20px);
+    }
+    [data-pointer] .mantine-Modal-content {
+      transform: scale(0.98);
+    }
+  }
+}
 .mantine-Drawer-content,
 .mantine-Drawer-header,
 .mantine-Modal-content,
