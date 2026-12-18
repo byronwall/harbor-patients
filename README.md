@@ -4,6 +4,10 @@ A fictional practice with 120 patients and 180 care notes. Find the right chart,
 
 ![Harbor patient directory with birth dates, identifiers, conditions and last visits](docs/images/directory.png)
 
+[Read the build conversation](https://chatgpt.com/s/cx_6b24ae26d270819192b19338ad5c5250) · [Review the release checks](https://github.com/byronwall/harbor-patients/actions/runs/50220764416)
+
+**Total agent session time was 1 hour, 33 minutes, 38 seconds.** The first request arrived at 9:25:39 p.m. Eastern on December 17, 2026. Verification of the public release finished at 10:59:17 p.m. This elapsed time includes research, design, planning, implementation, testing and CI waits.
+
 ## Run locally
 
 With Docker and Compose v2 installed, run this from the repository root.
@@ -115,4 +119,4 @@ uv run pytest -q
 
 ### Scope and trade-offs
 
-This is an extended take-home. I chose to cover all 14 stretch features beyond the suggested two to four hours and one or two extensions. The [acceptance checklist](docs/intent/patient-dashboard/implementation-plan.md#brief-compliance) separates the core workflow from those additions. The demo does not implement clinical advice, identity management, live collaboration or production hosting.
+The exercise suggests two to four hours and one or two extensions. This version includes all 14 stretch features. The [acceptance checklist](docs/intent/patient-dashboard/implementation-plan.md#brief-compliance) separates the core workflow from those additions. The demo does not implement clinical advice, identity management, live collaboration or production hosting.

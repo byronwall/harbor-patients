@@ -7,8 +7,8 @@
     "current_phase": "execution",
     "last_updated": "2026-12-17",
     "summary": "Deliver the complete patient management exercise with all 14 stretch features.",
-    "status": "active",
-    "next_action": "Verify the tagged image from a clean client."
+    "status": "completed",
+    "next_action": "Use the README for setup and operating instructions."
   },
   "artifacts": {
     "intent_brief": {
@@ -227,7 +227,7 @@
     "open_decisions": []
   },
   "implementation": {
-    "status": "planned",
+    "status": "completed",
     "repository_snapshot": {
       "root": ".",
       "revision": "6b45f50",
@@ -371,11 +371,14 @@
         "proof": "All fixture IDs, status totals, profiling, focus and contrast in both themes",
         "valid_intermediate_state": "Complete local dashboard",
         "rollback": "Use short paged list",
-        "status": "active",
+        "status": "completed",
         "modules": [
           "web/src/routes",
           "web/src/theme",
           "api/app/patients"
+        ],
+        "evidence": [
+          "Four viewport widths and eight contrast scans passed."
         ]
       },
       {
@@ -388,12 +391,15 @@
         "proof": "Fresh source build, anonymous public repo and GHCR launch, seed and restart. Submit repo link only after authorization.",
         "valid_intermediate_state": "Reproducible release",
         "rollback": "Restore tested image and matching Compose configuration",
-        "status": "active",
+        "status": "completed",
         "modules": [
           ".github/workflows",
           "Dockerfile",
           "docker-compose.yml",
           "README.md"
+        ],
+        "evidence": [
+          "Started the anonymous GHCR release and checked manual seed."
         ]
       }
     ],
@@ -428,7 +434,51 @@
       "change": "Preserve the design documents in the released repository. Production work is excluded."
     }
   ],
-  "closure": null,
+  "closure": {
+    "summary": "Delivered Harbor Patients 1.0.1 with a public Compose release and retained design documents.",
+    "evidence": [
+      "https://github.com/byronwall/harbor-patients/actions/runs/50220764416",
+      "Anonymous pull, clean Compose startup, health response and manual seed."
+    ],
+    "reconciliation": [
+      {
+        "claim_id": "core",
+        "disposition": "delivered",
+        "evidence": "Six API cases, a component test and three browser journeys passed."
+      },
+      {
+        "claim_id": "scope",
+        "disposition": "delivered",
+        "evidence": "The README and acceptance checklist cover the extended scope. CI tested both architectures."
+      },
+      {
+        "claim_id": "visual",
+        "disposition": "delivered",
+        "evidence": "README screenshots show the directory and profile. Eight automated contrast checks passed."
+      },
+      {
+        "claim_id": "tools",
+        "disposition": "delivered",
+        "evidence": "The React app uses Mantine and TanStack Query."
+      },
+      {
+        "claim_id": "delete",
+        "disposition": "delivered",
+        "evidence": "API lifecycle tests exercise deletion. The profile editor exposes status. Browser tests delete a note."
+      },
+      {
+        "claim_id": "delivery",
+        "disposition": "delivered",
+        "evidence": "The tagged workflow published both native builds. The pinned Compose file started from a clean directory."
+      },
+      {
+        "claim_id": "fixtures",
+        "disposition": "delivered",
+        "evidence": "The first run supplied 120 patients and 180 notes. Manual seed skipped existing records."
+      }
+    ],
+    "follow_ups": []
+  },
   "question_rounds": {
     "status": "complete",
     "rounds": [
