@@ -139,7 +139,14 @@ export default function History({ patient }: { patient: Patient }) {
     void cache.invalidateQueries({ queryKey: notesQuery.queryKey });
     void cache.invalidateQueries({ queryKey: summaryQuery.queryKey });
   }
+  const mutationKey = [...notesQuery.queryKey, "delete"];
+  // A second event can arrive before React renders the pending state.
+  function dismiss() {
+    if (!cache.isMutating({ mutationKey })) deletion.close();
+  }
   const remove = useMutation({
+    mutationKey,
+    networkMode: "always",
     mutationFn: (id: number) =>
       response(base + "/notes/" + id, { method: "DELETE" }),
     onSuccess: () => {
@@ -192,21 +199,23 @@ export default function History({ patient }: { patient: Patient }) {
       <Modal
         {...deletion.props}
         title={"Delete note · " + patient.name}
-        closeOnEscape={!remove.isPending}
-        closeOnClickOutside={!remove.isPending}
+        onClose={dismiss}
         withCloseButton={!remove.isPending}
       >
         <p>{removing?.text}</p>
         {remove.error && <Alert color="red">{remove.error.message}</Alert>}
         <div className="actions">
-          <Button disabled={remove.isPending} onClick={deletion.close}>
+          <Button disabled={remove.isPending} onClick={dismiss}>
             Cancel
           </Button>
           <Button
             variant="filled"
             color="red.9"
             loading={remove.isPending}
-            onClick={() => removing && remove.mutate(removing.id)}
+            onClick={() => {
+              if (removing && !cache.isMutating({ mutationKey }))
+                remove.mutate(removing.id);
+            }}
           >
             Delete note
           </Button>
