@@ -6,7 +6,9 @@ A fictional practice with 120 patients and 180 care notes. Find the right chart,
 
 [How I made Harbor](HOW_I_MADE_IT.md) · [Jump to implementation proof](#proof-of-implementation) · [Read the build conversation](https://chatgpt.com/s/cx_6b24ae26d270819192b19338ad5c5250) · [Review the release checks](https://github.com/byronwall/harbor-patients/actions/workflows/check.yml)
 
-**Initial agent session time through the 1.0.1 release was 1 hour, 33 minutes, 38 seconds.** The first request arrived at 9:25:39 p.m. Eastern on December 17, 2026. Verification of the public release finished at 10:59:17 p.m. This elapsed time includes research, design, planning, implementation, testing and CI waits.
+**Total wall-clock time was 2 hours, 30 minutes, 15 seconds.** I counted from my first message at 9:25:39 p.m. to a cutoff of 11:55:54 p.m. Eastern on December 17, 2026. That includes research, design, planning, implementation, testing, CI waits and five minutes for wrap-up.
+
+We verified the first public release after 1 hour, 33 minutes, 38 seconds. I spent the rest of the time reviewing the code, trying the app and working through fixes with Codex.
 
 ## Run locally
 

@@ -32,7 +32,9 @@ My `software-design-sleuth` skill helped me work through the decisions before wr
 
 > Include every stretch feature in the submission, even beyond four hours.
 
-The brief suggested one or two. I picked all 14. Codex wrote the app, drove Chrome and published the Docker image. From my first message through verification of the first release took **1 hour, 33 minutes and 38 seconds**. That includes research, planning and CI. I kept working on it after that.
+The brief suggested one or two. I picked all 14. Codex wrote the app, drove Chrome and published the Docker image. We verified the first public release after 1 hour, 33 minutes and 38 seconds.
+
+I counted **2 hours, 30 minutes and 15 seconds** from my first message through the [cutoff I used](README.md). That includes the code review, fixes, documentation and five minutes for wrap-up.
 
 ## What changed when I tried it?
 
