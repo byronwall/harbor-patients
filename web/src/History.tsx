@@ -26,8 +26,10 @@ function AddNote({
       close();
     },
   });
+  const canSave = !!text.trim() && !save.isPending;
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!canSave) return;
     const when = new FormData(e.currentTarget).get("when");
     save.mutate(new Date(String(when)).toISOString());
   }
@@ -53,6 +55,18 @@ function AddNote({
             Note
             <textarea
               required
+              data-autofocus
+              aria-keyshortcuts="Meta+Enter"
+              onKeyDown={(e) => {
+                if (
+                  e.key !== "Enter" ||
+                  !e.metaKey ||
+                  e.nativeEvent.isComposing
+                )
+                  return;
+                e.preventDefault();
+                if (!e.repeat) e.currentTarget.form?.requestSubmit();
+              }}
               maxLength={4000}
               rows={8}
               value={text}
@@ -66,7 +80,7 @@ function AddNote({
           <button type="button" onClick={close}>
             Cancel
           </button>
-          <button disabled={!text.trim() || save.isPending} className="primary">
+          <button disabled={!canSave} className="primary">
             Save note
           </button>
         </div>

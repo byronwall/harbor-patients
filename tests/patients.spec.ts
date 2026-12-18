@@ -42,9 +42,17 @@ test("save a profile, recover a draft, reconcile the summary", async ({
     await page.getByText("Save patient").click();
     await expect(page.locator(".summary")).toContainText("Demo allergy");
     await page.getByText("Add note").click();
-    await page.getByLabel("Note", { exact: true }).fill("Call returned");
-    await page.getByText("Save note").click();
-    await expect(page.locator(".summary")).toContainText("Call returned");
+    const note = page.getByRole("textbox", { name: "Note", exact: true });
+    await expect(note).toBeFocused();
+    await page.keyboard.type("Call returned");
+    await page.keyboard.press("Enter");
+    await page.keyboard.type("Follow up tomorrow");
+    await expect(note).toHaveValue("Call returned\nFollow up tomorrow");
+    await page.keyboard.press("Meta+Enter");
+    await expect(note).toBeHidden();
+    await expect(page.locator(".summary")).toContainText(
+      "Call returned Follow up tomorrow",
+    );
     await page.getByText("Delete note", { exact: true }).click();
     await page
       .getByRole("dialog")
