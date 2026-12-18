@@ -407,3 +407,15 @@ The fresh build of db3bd8f reached Alembic revision 02. After the temporary pati
   ✓  3 tests/patients.spec.ts:68:1 › virtual rows, pagination and narrow layouts (9.8s)
   3 passed (16.4s)
 ```
+
+## Regression checks after the framework update
+
+Chrome ran the same timing probes against the 1.0.2 release, the initial Mantine build and the fixes in `90297be`. The tests used disposable records.
+
+| Check | Initial framework build | After the fix |
+|---|---|---|
+| Hold an old profile response until an allergy edit saves | The chart reverted while the summary kept the edit. | Both retained the edit. |
+| Press Escape while deleting a note and try to delete another | Two requests ran and the second failure disappeared. | The pending confirmation stayed open. Only one request ran. A separate 503 test showed an error and allowed retry. |
+| Request the prefixed documentation and schema | Both returned 404. | [Both paths returned 200](tests/test_negotiation.py), matching their canonical URLs. |
+
+Two earlier limitations also reproduced on 1.0.2. A failed profile refresh on reconnect can discard an open note draft. A note near midnight can show a different day in the local timeline and the UTC summary.

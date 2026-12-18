@@ -21,7 +21,7 @@ Open [Harbor](http://localhost:8000), [API docs](http://localhost:8000/docs) or 
 To run the pinned release from an empty directory, save its Compose file and start both services in one command.
 
 ```sh
-curl -fsSLo docker-compose.yml https://raw.githubusercontent.com/byronwall/harbor-patients/v1.0.2/docker-compose.yml && docker compose -p harbor up -d --wait
+curl -fsSLo docker-compose.yml https://raw.githubusercontent.com/byronwall/harbor-patients/v1.0.3/docker-compose.yml && docker compose -p harbor up -d --wait
 ```
 
 For the commands below, add `-p harbor` after `docker compose` if you used the empty-directory option. Use `PORT=8080` to change the host port. See [.env.example](.env.example) for the defaults.
