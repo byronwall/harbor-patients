@@ -1,10 +1,11 @@
 import sys
 from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import select, text
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from api.db import Note, Patient, engine
+from api.db import Initialization, Note, Patient, engine
 
 FIRST = [
     "Maya",
@@ -129,9 +130,10 @@ def populate(db):
 def main():
     with Session(engine) as db, db.begin():
         first = db.scalar(
-            text(
-                "INSERT INTO initialization VALUES ('demo') ON CONFLICT DO NOTHING RETURNING dataset"
-            )
+            insert(Initialization)
+            .values(dataset="demo")
+            .on_conflict_do_nothing()
+            .returning(Initialization.dataset)
         )
         if not first and "--startup" in sys.argv:
             return

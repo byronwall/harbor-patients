@@ -3,13 +3,14 @@ from pathlib import Path
 from time import monotonic
 from uuid import uuid4
 
-from fastapi import FastAPI, Request
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from api import notes, patients
 
 app = FastAPI(title="Harbor Patients")
+api = APIRouter()
 log = logging.getLogger("uvicorn.error")
 web = Path("web/dist")
 
@@ -19,10 +20,9 @@ async def requests(request: Request, call_next):
     start = monotonic()
     key = uuid4().hex[:12]
     path = request.url.path
-    if path.startswith("/api/"):
-        request.scope["path"] = path[4:]
-    elif (
-        web.exists()
+    if (
+        not path.startswith("/api/")
+        and web.exists()
         and request.method == "GET"
         and "text/html" in request.headers.get("accept", "")
         and not path.startswith(("/assets/", "/docs", "/openapi", "/health", "/redoc"))
@@ -48,12 +48,14 @@ async def requests(request: Request, call_next):
         )
 
 
-@app.get("/health")
+@api.get("/health")
 def health():
     return {"status": "ok"}
 
 
-app.include_router(patients.router)
-app.include_router(notes.router)
+api.include_router(patients.router)
+api.include_router(notes.router)
+app.include_router(api)
+app.include_router(api, prefix="/api", include_in_schema=False)
 if web.exists():
     app.mount("/assets", StaticFiles(directory=web / "assets"))

@@ -16,6 +16,11 @@ class Base(DeclarativeBase):
     pass
 
 
+class Initialization(Base):
+    __tablename__ = "initialization"
+    dataset: Mapped[str] = mapped_column(primary_key=True)
+
+
 class Patient(Base):
     __tablename__ = "patients"
     id: Mapped[int] = mapped_column(primary_key=True)
