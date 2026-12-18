@@ -17,4 +17,8 @@ def test_html_and_json(monkeypatch, tmp_path):
             assert response.status_code == 200 and response.json()
             assert response.headers["vary"] == "Accept"
             assert response.headers["x-request-id"]
-        assert http.get("/docs", headers={"Accept": "text/html"}).text != "Harbor shell"
+        for path in ["/docs", "/redoc", "/openapi.json"]:
+            direct = http.get(path, headers={"Accept": "text/html"})
+            alias = http.get("/api" + path, headers={"Accept": "text/html"})
+            assert direct.status_code == alias.status_code == 200
+            assert direct.content == alias.content and direct.text != "Harbor shell"

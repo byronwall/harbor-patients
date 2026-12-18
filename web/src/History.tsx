@@ -189,11 +189,19 @@ export default function History({ patient }: { patient: Patient }) {
       <Drawer {...add.props} title={"Add note · " + patient.name}>
         <AddNote patient={patient} close={add.close} refresh={refresh} />
       </Drawer>
-      <Modal {...deletion.props} title={"Delete note · " + patient.name}>
+      <Modal
+        {...deletion.props}
+        title={"Delete note · " + patient.name}
+        closeOnEscape={!remove.isPending}
+        closeOnClickOutside={!remove.isPending}
+        withCloseButton={!remove.isPending}
+      >
         <p>{removing?.text}</p>
         {remove.error && <Alert color="red">{remove.error.message}</Alert>}
         <div className="actions">
-          <Button onClick={deletion.close}>Cancel</Button>
+          <Button disabled={remove.isPending} onClick={deletion.close}>
+            Cancel
+          </Button>
           <Button
             variant="filled"
             color="red.9"

@@ -82,8 +82,10 @@ export default function PatientDrawer({
         body,
         patient ? "PUT" : "POST",
       ),
-    onSuccess: (p) => {
-      cache.setQueryData(patientQuery(String(p.id)).queryKey, p);
+    onSuccess: async (p) => {
+      const { queryKey } = patientQuery(String(p.id));
+      await cache.cancelQueries({ queryKey, exact: true });
+      cache.setQueryData(queryKey, p);
       void cache.invalidateQueries({ queryKey: ["directory"] });
       void cache.invalidateQueries({
         queryKey: sectionQuery(p.id, "summary").queryKey,

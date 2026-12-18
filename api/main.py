@@ -10,6 +10,10 @@ from fastapi.staticfiles import StaticFiles
 from api import notes, patients
 
 app = FastAPI(title="Harbor Patients")
+# FastAPI registers its schema and documentation routes during initialization.
+for route in list(app.routes):
+    app.add_route("/api" + route.path, route.endpoint, include_in_schema=False)
+
 api = APIRouter()
 log = logging.getLogger("uvicorn.error")
 web = Path("web/dist")
