@@ -1,0 +1,10 @@
+.git
+.env
+.srcly
+.venv
+**/node_modules
+web/dist
+**/__pycache__
+docs
+tmp
+test-results
