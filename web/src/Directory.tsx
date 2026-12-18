@@ -1,0 +1,227 @@
+import { useState, useEffect, type FormEvent } from "react";
+import { useSearchParams, Navigate } from "react-router-dom";
+import { useDebouncedCallback } from "@mantine/hooks";
+import {
+  Search,
+  Plus,
+  SlidersHorizontal,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import { type Page, useRead } from "./data";
+import PatientList from "./PatientList";
+import { Failure } from "./ui";
+import PatientDrawer from "./PatientDrawer";
+type Change = (fields: Record<string, string>) => void;
+const advanced = ["condition", "min_age", "max_age", "since", "until"];
+function SearchBox({ query, change }: { query: string; change: Change }) {
+  const [text, set] = useState(query);
+  const search = useDebouncedCallback((q: string) => change({ q }), 220);
+  useEffect(() => {
+    set(query);
+  }, [query]);
+  return (
+    <label className="search">
+      <Search />
+      <input
+        aria-label="Search patients"
+        type="search"
+        placeholder="Search by name or ID"
+        maxLength={100}
+        value={text}
+        onChange={(e) => {
+          set(e.target.value);
+          search(e.target.value);
+        }}
+      />
+    </label>
+  );
+}
+function Filters({
+  params,
+  change,
+}: {
+  params: URLSearchParams;
+  change: Change;
+}) {
+  const [open, toggle] = useState(false);
+  const count = advanced.filter((k) => params.has(k)).length;
+  function apply(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    change(
+      Object.fromEntries(new FormData(e.currentTarget)) as Record<
+        string,
+        string
+      >,
+    );
+    toggle(false);
+  }
+  return (
+    <>
+      <div className="tabs">
+        {["", "Active", "Inactive"].map((s) => (
+          <button
+            key={s}
+            aria-pressed={(params.get("status") || "") === s}
+            onClick={() => change({ status: s })}
+          >
+            {s || "All patients"}
+          </button>
+        ))}
+      </div>
+      <div className="toolbar">
+        <SearchBox query={params.get("q") || ""} change={change} />
+        <button aria-expanded={open} onClick={() => toggle(!open)}>
+          <SlidersHorizontal />
+          Filters {count || ""}
+        </button>
+        <select
+          aria-label="Sort by"
+          value={
+            (params.get("sort") || "visit") +
+            "-" +
+            (params.get("order") || "desc")
+          }
+          onChange={(e) => {
+            const [sort, order] = e.target.value.split("-");
+            change({ sort, order });
+          }}
+        >
+          <option value="visit-desc">Last visit · newest</option>
+          <option value="visit-asc">Last visit · oldest</option>
+          <option value="name-asc">Name · A–Z</option>
+          <option value="name-desc">Name · Z–A</option>
+          <option value="age-desc">Age · oldest</option>
+          <option value="age-asc">Age · youngest</option>
+        </select>
+        {params.size > 0 && (
+          <button className="plain" onClick={() => change({ reset: "1" })}>
+            Reset
+          </button>
+        )}
+      </div>
+      {open && (
+        <form key={params.toString()} className="filters" onSubmit={apply}>
+          {[
+            "Condition",
+            "Min age",
+            "Max age",
+            "Visit from",
+            "Visit through",
+          ].map((label, i) => (
+            <label key={label}>
+              {label}
+              <input
+                type={["text", "number", "number", "date", "date"][i]}
+                name={advanced[i]}
+                min={i < 3 ? 0 : undefined}
+                defaultValue={params.get(advanced[i]) || ""}
+              />
+            </label>
+          ))}
+          <button className="primary">Apply</button>
+        </form>
+      )}
+    </>
+  );
+}
+function Results({ data, change }: { data: Page; change: Change }) {
+  const { total, page, size, items } = data;
+  const pages = Math.ceil(total / size);
+  const [windowed, set] = useState(true);
+  if (page > Math.max(1, pages)) return <LastPage page={Math.max(1, pages)} />;
+  if (!total)
+    return (
+      <div className="empty">
+        No patients found.{" "}
+        <button onClick={() => change({ reset: "1" })}>Clear filters</button>
+      </div>
+    );
+  return (
+    <>
+      <PatientList rows={items} large={size === 100 && windowed} />
+      <footer>
+        <span>
+          {(page - 1) * size + 1}–{(page - 1) * size + items.length} of {total}
+        </span>
+        <div className="inline">
+          {size === 100 && (
+            <button onClick={() => set(!windowed)}>
+              {windowed ? "Show full page" : "Use windowing"}
+            </button>
+          )}
+          <select
+            aria-label="Page size"
+            value={size}
+            onChange={(e) => change({ size: e.target.value })}
+          >
+            {[20, 50, 100].map((n) => (
+              <option key={n} value={n}>
+                {n} per page
+              </option>
+            ))}
+          </select>
+          <button
+            disabled={page === 1}
+            aria-label="Previous page"
+            onClick={() => change({ page: String(page - 1) })}
+          >
+            <ChevronLeft />
+          </button>
+          {page} / {pages}
+          <button
+            aria-label="Next page"
+            disabled={page >= pages}
+            onClick={() => change({ page: String(page + 1) })}
+          >
+            <ChevronRight />
+          </button>
+        </div>
+      </footer>
+    </>
+  );
+}
+function LastPage({ page }: { page: number }) {
+  const [params] = useSearchParams();
+  const next = new URLSearchParams(params);
+  next.set("page", String(page));
+  return <Navigate replace to={"?" + next} />;
+}
+export default function Directory() {
+  const [params, set] = useSearchParams();
+  const [adding, open] = useState(false);
+  const list = useRead<Page>("/patients?" + params);
+  const change: Change = (fields) => {
+    const next = new URLSearchParams(params);
+    next.delete("page");
+    for (const [k, v] of Object.entries(fields)) {
+      if (v) next.set(k, v);
+      else next.delete(k);
+    }
+    set(fields.reset ? {} : next, { replace: true });
+  };
+  return (
+    <>
+      <div className="heading">
+        <h1>Patients</h1>
+        <button className="primary" onClick={() => open(true)}>
+          <Plus />
+          Add patient
+        </button>
+      </div>
+      <section className="panel">
+        <Filters params={params} change={change} />
+        {list.error ? (
+          <Failure error={list.error} retry={list.refetch} />
+        ) : list.data ? (
+          <Results data={list.data} change={change} />
+        ) : (
+          <p role="status" className="empty">
+            Loading patients…
+          </p>
+        )}
+      </section>
+      {adding && <PatientDrawer close={() => open(false)} />}
+    </>
+  );
+}
