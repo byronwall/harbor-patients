@@ -267,7 +267,7 @@ header a:first-child {
   padding: 6px;
 }
 .icon {
-  width: 38px;
+  width: 78px;
 }
 article {
   margin: auto;
@@ -717,5 +717,13 @@ textarea {
   }
   .history {
     gap: 15px;
+  }
+}
+@media (max-width: 600px) {
+  dl > div:nth-last-child(-n + 2) {
+    grid-column: 1/-1;
+  }
+  header {
+    padding-inline: 12px;
   }
 }

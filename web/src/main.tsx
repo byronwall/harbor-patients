@@ -69,7 +69,7 @@ function Shell() {
               className="icon"
               onClick={() => toggleColorScheme()}
             >
-              {dark ? <Sun /> : <Moon />}
+              {dark ? <Sun /> : <Moon />} {dark ? "Light" : "Dark"}
             </button>
           </div>
         </header>

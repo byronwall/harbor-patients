@@ -84,6 +84,35 @@ function AddNote({
     </Drawer>
   );
 }
+function Timeline({
+  notes,
+  remove,
+}: {
+  notes?: Note[];
+  remove: (n: Note) => void;
+}) {
+  if (!notes) return <p role="status">Loading notes…</p>;
+  return (
+    <ol>
+      {notes.map((n) => (
+        <li key={n.id}>
+          <small>
+            {new Date(n.timestamp).toLocaleString("en-US", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            })}
+          </small>
+          <p>{n.text}</p>
+          <button className="plain danger" onClick={() => remove(n)}>
+            <Trash2 />
+            Delete note
+          </button>
+        </li>
+      ))}
+      {notes.length === 0 && <li>No notes recorded.</li>}
+    </ol>
+  );
+}
 function History({ patient }: { patient: Patient }) {
   const [adding, open] = useState(false);
   const [removing, confirm] = useState<Note>();
@@ -121,24 +150,7 @@ function History({ patient }: { patient: Patient }) {
         {notes.error ? (
           <Failure error={notes.error} retry={notes.refetch} />
         ) : (
-          <ol>
-            {notes.data?.map((n) => (
-              <li key={n.id}>
-                <small>
-                  {new Date(n.timestamp).toLocaleString("en-US", {
-                    dateStyle: "medium",
-                    timeStyle: "short",
-                  })}
-                </small>
-                <p>{n.text}</p>
-                <button className="plain danger" onClick={() => confirm(n)}>
-                  <Trash2 />
-                  Delete note
-                </button>
-              </li>
-            ))}
-            {notes.data?.length === 0 && <li>No notes recorded.</li>}
-          </ol>
+          <Timeline notes={notes.data} remove={confirm} />
         )}
       </section>
       <section className="summary">
