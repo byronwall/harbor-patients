@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 export interface Profile {
   name: string;
   dob: string;
@@ -61,10 +61,25 @@ export function write<T>(path: string, body: unknown, method = "POST") {
     body: JSON.stringify(body),
   });
 }
-export function useRead<T>(path: string) {
-  return useQuery({
-    queryKey: [path],
-    queryFn: ({ signal }) => request<T>(path, { signal }),
+export function directoryQuery(params: string) {
+  return queryOptions({
+    queryKey: ["directory", params],
+    queryFn: ({ signal }) => request<Page>("/patients?" + params, { signal }),
+  });
+}
+export function patientQuery(id: string) {
+  return queryOptions({
+    queryKey: ["patient", id],
+    queryFn: ({ signal }) =>
+      request<Patient>("/patients/" + encodeURIComponent(id), { signal }),
+  });
+}
+type Sections = { notes: Note[]; summary: { summary: string } };
+export function sectionQuery<K extends keyof Sections>(id: number, section: K) {
+  return queryOptions({
+    queryKey: [...patientQuery(String(id)).queryKey, section],
+    queryFn: ({ signal }) =>
+      request<Sections[K]>("/patients/" + id + "/" + section, { signal }),
   });
 }
 export const dateLabel = (iso: string | null) =>

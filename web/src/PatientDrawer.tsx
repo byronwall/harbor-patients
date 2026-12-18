@@ -1,8 +1,15 @@
-import { Drawer } from "@mantine/core";
+import { Button, NativeSelect, TextInput, Alert } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
-import { type Patient, type Profile, today, write } from "./data";
+import {
+  type Patient,
+  type Profile,
+  today,
+  write,
+  patientQuery,
+  sectionQuery,
+} from "./data";
 const empty: Profile = {
   name: "",
   dob: "",
@@ -14,30 +21,6 @@ const empty: Profile = {
   status: "Active",
   visit: null,
 };
-function editable(p?: Patient): Profile {
-  const {
-    name,
-    dob,
-    contact,
-    address,
-    status,
-    blood,
-    conditions,
-    allergies,
-    visit,
-  } = p || empty;
-  return {
-    name,
-    dob,
-    contact,
-    address,
-    status,
-    blood,
-    conditions,
-    allergies,
-    visit,
-  };
-}
 function validate(p: Profile) {
   const errors: Record<string, string> = {};
   if (!p.name.trim()) errors.name = "Enter a name.";
@@ -65,7 +48,31 @@ export default function PatientDrawer({
   patient?: Patient;
   close: () => void;
 }) {
-  const form = useForm<Profile>({ initialValues: editable(patient), validate });
+  const form = useForm({
+    initialValues: { ...empty, ...patient, visit: patient?.visit ?? "" },
+    validate,
+    transformValues: ({
+      visit,
+      name,
+      dob,
+      status,
+      blood,
+      contact,
+      address,
+      conditions,
+      allergies,
+    }) => ({
+      name,
+      dob,
+      status,
+      blood,
+      contact,
+      address,
+      conditions,
+      allergies,
+      visit: visit || null,
+    }),
+  });
   const cache = useQueryClient();
   const navigate = useNavigate();
   const save = useMutation({
@@ -76,81 +83,65 @@ export default function PatientDrawer({
         patient ? "PUT" : "POST",
       ),
     onSuccess: (p) => {
-      cache.setQueryData(["/patients/" + p.id], p);
-      void cache.invalidateQueries();
+      cache.setQueryData(patientQuery(String(p.id)).queryKey, p);
+      void cache.invalidateQueries({ queryKey: ["directory"] });
+      void cache.invalidateQueries({
+        queryKey: sectionQuery(p.id, "summary").queryKey,
+      });
       close();
       if (!patient) navigate("/patients/" + p.id);
     },
   });
   return (
-    <Drawer
-      position="right"
-      opened
-      onClose={close}
-      title={patient ? "Edit " + patient.name : "Add patient"}
-      size="md"
-    >
-      <form
-        noValidate
-        onSubmit={form.onSubmit((values) => save.mutate(values))}
-      >
-        <div className="fields">
-          {fields.map(([name, label]) => {
-            const date = name === "dob" || name === "visit";
-            return (
-              <label key={name}>
-                {label}
-                {["name", "dob"].includes(name) && " *"}
-                <input
-                  type={date ? "date" : "text"}
-                  max={date ? today() : undefined}
-                  maxLength={name === "name" ? 100 : 300}
-                  value={form.values[name] || ""}
-                  aria-invalid={!!form.errors[name]}
-                  onChange={(e) =>
-                    form.setFieldValue(
-                      name,
-                      name === "visit" && !e.target.value
-                        ? null
-                        : e.target.value,
-                    )
-                  }
-                />
-                {form.errors[name] && (
-                  <span role="alert">{form.errors[name]}</span>
-                )}
-              </label>
-            );
-          })}
-          <div className="pair">
-            <label>
-              Blood type
-              <select {...form.getInputProps("blood")}>
-                <option value="">Not recorded</option>
-                {["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((v) => (
-                  <option key={v}>{v}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Status
-              <select {...form.getInputProps("status")}>
-                <option>Active</option>
-                <option>Inactive</option>
-              </select>
-            </label>
-          </div>
+    <form noValidate onSubmit={form.onSubmit((values) => save.mutate(values))}>
+      <div className="fields">
+        {fields.map(([name, label]) => {
+          const date = name === "dob" || name === "visit";
+          return (
+            <TextInput
+              key={name}
+              label={label}
+              required={name === "name" || name === "dob"}
+              data-autofocus={name === "name" || undefined}
+              type={date ? "date" : name === "contact" ? "email" : "text"}
+              max={date ? today() : undefined}
+              maxLength={name === "name" ? 100 : 300}
+              {...form.getInputProps(name)}
+            />
+          );
+        })}
+        <div className="pair">
+          <NativeSelect
+            label="Blood type"
+            {...form.getInputProps("blood")}
+            data={[
+              { value: "", label: "Not recorded" },
+              "A+",
+              "A-",
+              "B+",
+              "B-",
+              "AB+",
+              "AB-",
+              "O+",
+              "O-",
+            ]}
+          />
+          <NativeSelect
+            label="Status"
+            {...form.getInputProps("status")}
+            data={["Active", "Inactive"]}
+          />
         </div>
-        {save.error && <p role="alert">{save.error.message}</p>}
-        <div className="actions">
-          <button type="button" onClick={close}>
-            Cancel
-          </button>
-          <button disabled={save.isPending} className="primary">
-            Save patient
-          </button>
-        </div>
-      </form>
-    </Drawer>
+      </div>
+      {save.error && <Alert color="red">{save.error.message}</Alert>}
+      <div className="actions">
+        <Button type="button" onClick={close}>
+          Cancel
+        </Button>
+        <Button type="submit" loading={save.isPending} variant="filled">
+          Save patient
+        </Button>
+      </div>
+    </form>
   );
 }

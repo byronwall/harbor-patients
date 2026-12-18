@@ -1,12 +1,14 @@
+import { useQuery } from "@tanstack/react-query";
+import { Button } from "@mantine/core";
 import { Link } from "react-router-dom";
 import { ArrowRight, Users, UserCheck, UserMinus } from "lucide-react";
-import { useRead, type Page } from "./data";
+import { directoryQuery } from "./data";
 import PatientList from "./PatientList";
 import { Failure } from "./ui";
 export default function Overview() {
-  const active = useRead<Page>("/patients?status=Active&size=1");
-  const inactive = useRead<Page>("/patients?status=Inactive&size=1");
-  const recent = useRead<Page>("/patients?size=7");
+  const active = useQuery(directoryQuery("status=Active&size=1"));
+  const inactive = useQuery(directoryQuery("status=Inactive&size=1"));
+  const recent = useQuery(directoryQuery("size=7"));
   const failed = [active, inactive, recent].find((r) => r.error);
   if (failed?.error)
     return <Failure error={failed.error} retry={failed.refetch} />;
@@ -32,9 +34,9 @@ export default function Overview() {
     <>
       <div className="heading">
         <h1>Practice overview</h1>
-        <Link className="primary" to="/patients">
+        <Button component={Link} variant="filled" to="/patients">
           View patients <ArrowRight />
-        </Link>
+        </Button>
       </div>
       <section className="panel overview" aria-label="Patient status">
         <div className="stats">

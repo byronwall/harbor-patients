@@ -12,12 +12,15 @@ import {
 } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
+  Avatar,
+  Button,
   MantineProvider,
   useMantineColorScheme,
   useComputedColorScheme,
 } from "@mantine/core";
 import { LayoutDashboard, Users, Sun, Moon, Waves } from "lucide-react";
-import Directory from "./Directory";
+import { theme, variables } from "./theme";
+const Directory = lazy(() => import("./Directory"));
 import { Missing } from "./ui";
 const RecordView = lazy(() => import("./RecordView"));
 const Overview = lazy(() => import("./Overview"));
@@ -46,22 +49,15 @@ function Shell() {
           </NavLink>
         </nav>
         <div className="staff">
-          <span className="avatar">AS</span>
+          <Avatar>AS</Avatar>
           <div>
             Alex Scott<small>Practice admin</small>
           </div>
         </div>
       </aside>
-      <main
-        onClickCapture={(event) => {
-          document.documentElement.toggleAttribute(
-            "data-pointer",
-            event.detail > 0,
-          );
-        }}
-      >
+      <main>
         <header>
-          <div>
+          <div className="crumbs">
             <Link to="/">Workspace</Link> <span>/</span>{" "}
             {pathname === "/" ? (
               "Overview"
@@ -71,13 +67,14 @@ function Shell() {
           </div>
           <div className="inline">
             <small>Demo practice</small>
-            <button
+            <Button
               aria-label={dark ? "Light theme" : "Dark theme"}
-              className="icon"
+              variant="subtle"
+              px={6}
               onClick={() => toggleColorScheme()}
             >
               {dark ? <Sun /> : <Moon />} {dark ? "Light" : "Dark"}
-            </button>
+            </Button>
           </div>
         </header>
         <article>
@@ -97,13 +94,8 @@ function Shell() {
 createRoot(document.getElementById("root")!).render(
   <MantineProvider
     defaultColorScheme="light"
-    theme={{
-      respectReducedMotion: true,
-      components: {
-        Drawer: { defaultProps: { transitionProps: { duration: 0 } } },
-        Modal: { defaultProps: { transitionProps: { duration: 0 } } },
-      },
-    }}
+    theme={theme}
+    cssVariablesResolver={variables}
   >
     <QueryClientProvider client={cache}>
       <BrowserRouter>

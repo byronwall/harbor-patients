@@ -1,3 +1,13 @@
+import { useQuery } from "@tanstack/react-query";
+import {
+  Button,
+  ActionIcon,
+  NativeSelect,
+  TextInput,
+  UnstyledButton,
+  Drawer,
+} from "@mantine/core";
+import { usePanel } from "./usePanel";
 import { useState, useEffect, type FormEvent } from "react";
 import { useSearchParams, Navigate } from "react-router-dom";
 import { useDebouncedCallback } from "@mantine/hooks";
@@ -8,7 +18,7 @@ import {
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
-import { type Page, useRead } from "./data";
+import { type Page, directoryQuery } from "./data";
 import PatientList from "./PatientList";
 import { Failure } from "./ui";
 import PatientDrawer from "./PatientDrawer";
@@ -21,20 +31,19 @@ function SearchBox({ query, change }: { query: string; change: Change }) {
     set(query);
   }, [query]);
   return (
-    <label className="search">
-      <Search />
-      <input
-        aria-label="Search patients"
-        type="search"
-        placeholder="Search by name or ID"
-        maxLength={100}
-        value={text}
-        onChange={(e) => {
-          set(e.target.value);
-          search(e.target.value);
-        }}
-      />
-    </label>
+    <TextInput
+      className="search"
+      leftSection={<Search />}
+      aria-label="Search patients"
+      type="search"
+      placeholder="Search by name or ID"
+      maxLength={100}
+      value={text}
+      onChange={(e) => {
+        set(e.target.value);
+        search(e.target.value);
+      }}
+    />
   );
 }
 function Filters({
@@ -60,22 +69,23 @@ function Filters({
     <>
       <div className="tabs">
         {["", "Active", "Inactive"].map((s) => (
-          <button
+          <UnstyledButton
             key={s}
             aria-pressed={(params.get("status") || "") === s}
             onClick={() => change({ status: s })}
           >
             {s || "All patients"}
-          </button>
+          </UnstyledButton>
         ))}
       </div>
       <div className="toolbar">
         <SearchBox query={params.get("q") || ""} change={change} />
-        <button aria-expanded={open} onClick={() => toggle(!open)}>
+        <Button aria-expanded={open} onClick={() => toggle(!open)}>
           <SlidersHorizontal />
           Filters {count || ""}
-        </button>
-        <select
+        </Button>
+        <NativeSelect
+          className="sort"
           aria-label="Sort by"
           value={
             (params.get("sort") || "visit") +
@@ -93,11 +103,11 @@ function Filters({
           <option value="name-desc">Name · Z–A</option>
           <option value="age-desc">Age · oldest</option>
           <option value="age-asc">Age · youngest</option>
-        </select>
+        </NativeSelect>
         {params.size > 0 && (
-          <button className="plain" onClick={() => change({ reset: "1" })}>
+          <Button variant="subtle" onClick={() => change({ reset: "1" })}>
             Reset
-          </button>
+          </Button>
         )}
       </div>
       {open && (
@@ -109,17 +119,18 @@ function Filters({
             "Visit from",
             "Visit through",
           ].map((label, i) => (
-            <label key={label}>
-              {label}
-              <input
-                type={["text", "number", "number", "date", "date"][i]}
-                name={advanced[i]}
-                min={i < 3 ? 0 : undefined}
-                defaultValue={params.get(advanced[i]) || ""}
-              />
-            </label>
+            <TextInput
+              key={label}
+              label={label}
+              type={["text", "number", "number", "date", "date"][i]}
+              name={advanced[i]}
+              min={i === 1 || i === 2 ? 0 : undefined}
+              defaultValue={params.get(advanced[i]) || ""}
+            />
           ))}
-          <button className="primary">Apply</button>
+          <Button variant="filled" type="submit">
+            Apply
+          </Button>
         </form>
       )}
     </>
@@ -134,7 +145,7 @@ function Results({ data, change }: { data: Page; change: Change }) {
     return (
       <div className="empty">
         No patients found.{" "}
-        <button onClick={() => change({ reset: "1" })}>Clear filters</button>
+        <Button onClick={() => change({ reset: "1" })}>Clear filters</Button>
       </div>
     );
   return (
@@ -146,11 +157,11 @@ function Results({ data, change }: { data: Page; change: Change }) {
         </span>
         <div className="inline">
           {size === 100 && (
-            <button onClick={() => set(!windowed)}>
+            <Button onClick={() => set(!windowed)}>
               {windowed ? "Show full page" : "Use windowing"}
-            </button>
+            </Button>
           )}
-          <select
+          <NativeSelect
             aria-label="Page size"
             value={size}
             onChange={(e) => change({ size: e.target.value })}
@@ -160,22 +171,22 @@ function Results({ data, change }: { data: Page; change: Change }) {
                 {n} per page
               </option>
             ))}
-          </select>
-          <button
+          </NativeSelect>
+          <ActionIcon
             disabled={page === 1}
             aria-label="Previous page"
             onClick={() => change({ page: String(page - 1) })}
           >
             <ChevronLeft />
-          </button>
+          </ActionIcon>
           {page} / {pages}
-          <button
+          <ActionIcon
             aria-label="Next page"
             disabled={page >= pages}
             onClick={() => change({ page: String(page + 1) })}
           >
             <ChevronRight />
-          </button>
+          </ActionIcon>
         </div>
       </footer>
     </>
@@ -189,8 +200,8 @@ function LastPage({ page }: { page: number }) {
 }
 export default function Directory() {
   const [params, set] = useSearchParams();
-  const [adding, open] = useState(false);
-  const list = useRead<Page>("/patients?" + params);
+  const add = usePanel();
+  const list = useQuery(directoryQuery(params.toString()));
   const change: Change = (fields) => {
     const next = new URLSearchParams(params);
     next.delete("page");
@@ -204,10 +215,10 @@ export default function Directory() {
     <>
       <div className="heading">
         <h1>Patients</h1>
-        <button className="primary" onClick={() => open(true)}>
+        <Button variant="filled" onClick={add.open}>
           <Plus />
           Add patient
-        </button>
+        </Button>
       </div>
       <section className="panel">
         <Filters params={params} change={change} />
@@ -221,7 +232,9 @@ export default function Directory() {
           </p>
         )}
       </section>
-      {adding && <PatientDrawer close={() => open(false)} />}
+      <Drawer {...add.props} title="Add patient" size="md">
+        <PatientDrawer close={add.close} />
+      </Drawer>
     </>
   );
 }

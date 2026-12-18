@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Button, Drawer } from "@mantine/core";
+import { usePanel } from "./usePanel";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { ArrowLeft, Pencil } from "lucide-react";
-import { type Patient, dateLabel, RequestError, useRead } from "./data";
+import { type Patient, dateLabel, RequestError, patientQuery } from "./data";
 import { Missing, Status, Failure } from "./ui";
 import PatientDrawer from "./PatientDrawer";
 import History from "./History";
 function Chart({ p }: { p: Patient }) {
-  const [editing, open] = useState(false);
+  const edit = usePanel();
   const { state } = useLocation();
   const details = {
     "Date of birth": dateLabel(p.dob) + " · " + p.age + " years",
@@ -31,10 +33,10 @@ function Chart({ p }: { p: Patient }) {
               Patient #{p.id} · <Status value={p.status} />
             </small>
           </div>
-          <button onClick={() => open(true)}>
+          <Button onClick={edit.open}>
             <Pencil />
             Edit profile
-          </button>
+          </Button>
         </div>
         <dl>
           {Object.entries(details).map(([k, v]) => (
@@ -46,15 +48,15 @@ function Chart({ p }: { p: Patient }) {
         </dl>
         <History patient={p} />
       </div>
-      {editing && <PatientDrawer patient={p} close={() => open(false)} />}
+      <Drawer {...edit.props} title={"Edit " + p.name} size="md">
+        <PatientDrawer patient={p} close={edit.close} />
+      </Drawer>
     </>
   );
 }
 export default function RecordView() {
   const { id } = useParams();
-  const { data, error, refetch } = useRead<Patient>(
-    "/patients/" + encodeURIComponent(id || ""),
-  );
+  const { data, error, refetch } = useQuery(patientQuery(id || ""));
   if (error instanceof RequestError && [404, 422].includes(error.status))
     return <Missing record />;
   if (error) return <Failure error={error} retry={refetch} />;

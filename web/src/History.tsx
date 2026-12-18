@@ -1,8 +1,17 @@
-import { useState, type FormEvent } from "react";
+import { useState, type MouseEvent } from "react";
 import { Plus, Trash2, FileText } from "lucide-react";
-import { Drawer, Modal } from "@mantine/core";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { type Patient, type Note, response, write, useRead } from "./data";
+import { usePanel } from "./usePanel";
+import { useForm } from "@mantine/form";
+import {
+  Drawer,
+  Modal,
+  Button,
+  Textarea,
+  TextInput,
+  Alert,
+} from "@mantine/core";
+import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { type Patient, type Note, response, write, sectionQuery } from "./data";
 import { Failure } from "./ui";
 function AddNote({
   patient,
@@ -17,75 +26,67 @@ function AddNote({
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
     .toISOString()
     .slice(0, 16);
-  const [text, set] = useState("");
+  const form = useForm({ initialValues: { timestamp: local, text: "" } });
   const save = useMutation({
-    mutationFn: (timestamp: string) =>
-      write("/patients/" + patient.id + "/notes", { timestamp, text }),
+    mutationFn: ({ timestamp, text }: typeof form.values) =>
+      write("/patients/" + patient.id + "/notes", {
+        timestamp: new Date(timestamp).toISOString(),
+        text,
+      }),
     onSuccess: () => {
       refresh();
       close();
     },
   });
-  const canSave = !!text.trim() && !save.isPending;
-  function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (!canSave) return;
-    const when = new FormData(e.currentTarget).get("when");
-    save.mutate(new Date(String(when)).toISOString());
-  }
+  const canSave = !!form.values.text.trim() && !save.isPending;
   return (
-    <Drawer
-      position="right"
-      opened
-      onClose={close}
-      title={"Add note · " + patient.name}
+    <form
+      onSubmit={form.onSubmit((values) => {
+        if (canSave) save.mutate(values);
+      })}
     >
-      <form onSubmit={submit}>
-        <div className="fields">
-          <label>
-            Recorded at
-            <input
-              required
-              name="when"
-              type="datetime-local"
-              defaultValue={local}
-            />
-          </label>
-          <label>
-            Note
-            <textarea
-              required
-              data-autofocus
-              aria-keyshortcuts="Meta+Enter"
-              onKeyDown={(e) => {
-                if (
-                  e.key !== "Enter" ||
-                  !e.metaKey ||
-                  e.nativeEvent.isComposing
-                )
-                  return;
-                e.preventDefault();
-                if (!e.repeat) e.currentTarget.form?.requestSubmit();
-              }}
-              maxLength={4000}
-              rows={8}
-              value={text}
-              onChange={(e) => set(e.target.value)}
-              placeholder="Write a care note"
-            />
-          </label>
-        </div>
-        {save.error && <p role="alert">{save.error.message}</p>}
-        <div className="actions">
-          <button type="button" onClick={close}>
-            Cancel
-          </button>
-          <button disabled={!canSave} className="primary">
-            Save note
-          </button>
-        </div>
-      </form>
-    </Drawer>
+      <div className="fields">
+        <TextInput
+          label="Recorded at"
+          required
+          withAsterisk={false}
+          type="datetime-local"
+          {...form.getInputProps("timestamp")}
+        />
+        <Textarea
+          label="Note"
+          required
+          withAsterisk={false}
+          {...form.getInputProps("text")}
+          data-autofocus
+          aria-keyshortcuts="Meta+Enter"
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || !e.metaKey || e.nativeEvent.isComposing)
+              return;
+            e.preventDefault();
+            if (!e.repeat) e.currentTarget.form?.requestSubmit();
+          }}
+          maxLength={4000}
+          rows={8}
+
+          placeholder="Write a care note"
+        />
+      </div>
+      {save.error && <Alert color="red">{save.error.message}</Alert>}
+      <div className="actions">
+        <Button type="button" onClick={close}>
+          Cancel
+        </Button>
+        <Button
+          disabled={!canSave}
+          loading={save.isPending}
+          type="submit"
+          variant="filled"
+        >
+          Save note
+        </Button>
+      </div>
+    </form>
   );
 }
 function Timeline({
@@ -93,7 +94,7 @@ function Timeline({
   remove,
 }: {
   notes?: Note[];
-  remove: (n: Note, trigger: HTMLButtonElement) => void;
+  remove: (n: Note, event: MouseEvent<HTMLButtonElement>) => void;
 }) {
   if (!notes) return <p role="status">Loading notes…</p>;
   return (
@@ -107,13 +108,15 @@ function Timeline({
             })}
           </small>
           <p>{n.text}</p>
-          <button
-            className="plain danger"
-            onClick={(event) => remove(n, event.currentTarget)}
+          <Button
+            variant="subtle"
+            color="var(--danger)"
+            size="compact-xs"
+            onClick={(event) => remove(n, event)}
           >
             <Trash2 />
             Delete note
-          </button>
+          </Button>
         </li>
       ))}
       {notes.length === 0 && <li>No notes recorded.</li>}
@@ -121,31 +124,27 @@ function Timeline({
   );
 }
 export default function History({ patient }: { patient: Patient }) {
-  const [adding, open] = useState(false);
-  const [removing, confirm] = useState<{
-    note: Note;
-    trigger: HTMLButtonElement;
-  }>();
-  function cancelRemoval() {
-    confirm(undefined);
-    removing?.trigger.focus({ preventScroll: true });
-  }
+  const add = usePanel();
+  const deletion = usePanel();
+  const [removing, confirm] = useState<Note>();
   const [saved, setSaved] = useState(false);
   const cache = useQueryClient();
   const base = "/patients/" + patient.id;
-  const notes = useRead<Note[]>(base + "/notes");
-  const summary = useRead<{ summary: string }>(base + "/summary");
+  const notesQuery = sectionQuery(patient.id, "notes");
+  const summaryQuery = sectionQuery(patient.id, "summary");
+  const notes = useQuery(notesQuery);
+  const summary = useQuery(summaryQuery);
   function refresh() {
     setSaved(true);
-    for (const url of ["/notes", "/summary"])
-      void cache.invalidateQueries({ queryKey: [base + url] });
+    void cache.invalidateQueries({ queryKey: notesQuery.queryKey });
+    void cache.invalidateQueries({ queryKey: summaryQuery.queryKey });
   }
   const remove = useMutation({
     mutationFn: (id: number) =>
       response(base + "/notes/" + id, { method: "DELETE" }),
     onSuccess: () => {
       refresh();
-      confirm(undefined);
+      deletion.close();
     },
   });
   return (
@@ -153,10 +152,10 @@ export default function History({ patient }: { patient: Patient }) {
       <section>
         <div className="heading">
           <h2>Care notes</h2>
-          <button onClick={() => open(true)}>
+          <Button onClick={add.open}>
             <Plus />
             Add note
-          </button>
+          </Button>
         </div>
         {saved && (notes.error || summary.error) && (
           <p role="status">Change saved. Retry the unavailable view.</p>
@@ -166,7 +165,11 @@ export default function History({ patient }: { patient: Patient }) {
         ) : (
           <Timeline
             notes={notes.data}
-            remove={(note, trigger) => confirm({ note, trigger })}
+            remove={(note, event) => {
+              remove.reset();
+              confirm(note);
+              deletion.open(event);
+            }}
           />
         )}
       </section>
@@ -183,30 +186,22 @@ export default function History({ patient }: { patient: Patient }) {
           </p>
         )}
       </section>
-      {adding && (
-        <AddNote
-          patient={patient}
-          close={() => open(false)}
-          refresh={refresh}
-        />
-      )}
-      <Modal
-        opened={!!removing}
-        returnFocus={false}
-        onClose={cancelRemoval}
-        title={"Delete note · " + patient.name}
-      >
-        <p>{removing?.note.text}</p>
-        {remove.error && <p role="alert">{remove.error.message}</p>}
+      <Drawer {...add.props} title={"Add note · " + patient.name}>
+        <AddNote patient={patient} close={add.close} refresh={refresh} />
+      </Drawer>
+      <Modal {...deletion.props} title={"Delete note · " + patient.name}>
+        <p>{removing?.text}</p>
+        {remove.error && <Alert color="red">{remove.error.message}</Alert>}
         <div className="actions">
-          <button onClick={cancelRemoval}>Cancel</button>
-          <button
-            className="remove"
-            disabled={remove.isPending}
-            onClick={() => removing && remove.mutate(removing.note.id)}
+          <Button onClick={deletion.close}>Cancel</Button>
+          <Button
+            variant="filled"
+            color="red.9"
+            loading={remove.isPending}
+            onClick={() => removing && remove.mutate(removing.id)}
           >
             Delete note
-          </button>
+          </Button>
         </div>
       </Modal>
     </div>

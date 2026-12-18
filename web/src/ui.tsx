@@ -1,3 +1,4 @@
+import { Button, Avatar, Badge, Alert } from "@mantine/core";
 import { Link } from "react-router-dom";
 import { type Patient, dateLabel } from "./data";
 import { ArrowLeft, RefreshCw } from "lucide-react";
@@ -9,12 +10,12 @@ export function Failure({
   retry: () => unknown;
 }) {
   return (
-    <div role="alert" className="empty">
+    <Alert color="red">
       {error.message}{" "}
-      <button onClick={retry}>
+      <Button onClick={retry}>
         <RefreshCw /> Retry
-      </button>
-    </div>
+      </Button>
+    </Alert>
   );
 }
 export function Missing({ record = false }) {
@@ -35,9 +36,13 @@ export function Identity({ p }: { p: Patient }) {
     .join("");
   return (
     <span className="identity">
-      <span aria-hidden className={"avatar tone" + (p.id % 5)}>
+      <Avatar
+        aria-hidden
+        className="avatar"
+        color={["grape", "teal", "blue", "yellow", "orange"][p.id % 5]}
+      >
         {initials}
-      </span>
+      </Avatar>
       <span>
         <strong>{p.name}</strong>
         <small>
@@ -48,5 +53,13 @@ export function Identity({ p }: { p: Patient }) {
   );
 }
 export function Status({ value }: { value: string }) {
-  return <span className={"status " + value}>{value}</span>;
+  return (
+    <Badge
+      className="status"
+      bg={value === "Active" ? "var(--mint)" : "var(--shade)"}
+      c={value === "Active" ? "var(--green)" : "var(--muted)"}
+    >
+      {value}
+    </Badge>
+  );
 }
