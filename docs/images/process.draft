@@ -1,0 +1,18 @@
+diagram "How I made Harbor" version=1
+subtitle "The brief set the requirements. The product video set the visual direction."
+node brief "Read the brief\n5 parts and 14 extensions" color=blue
+node video "Watch the product\nPause on the record drawer" color=blue
+node stack "consider-contrast\nCompare frontend choices" color=violet
+node mocks "ui-mockups\n3 layouts × 3 styles" color=violet
+node plan "software-design-sleuth\nAgree on the workflow" color=violet
+node build "Codex builds Harbor\nRun with sample patients" color=slate
+node review "srcly + break-it\nReplay failed requests" color=amber
+node proof "Publish the evidence\nScreens, logs and image" color=mint
+edge a brief -> stack
+edge b video -> mocks
+edge c stack -> plan
+edge d mocks -> plan
+edge e plan -> build
+edge f build -> review
+edge g review -> proof
+layout root flow gap=36 fit=slide
