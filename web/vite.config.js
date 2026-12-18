@@ -5,6 +5,19 @@ export default defineConfig({
   plugins: [react()],
   server: {
     watch: { usePolling: true },
-    proxy: { "/api": api, "/openapi.json": api },
+    proxy: {
+      "/api": api,
+      "/openapi.json": api,
+      "/health": api,
+      "/docs": api,
+      "/redoc": api,
+      "/patients": {
+        target: api,
+        bypass(req) {
+          if (req.method === "GET" && req.headers.accept?.includes("text/html"))
+            return "/index.html";
+        },
+      },
+    },
   },
 });

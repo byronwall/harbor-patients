@@ -418,4 +418,8 @@ Chrome ran the same timing probes against the 1.0.2 release, the initial Mantine
 | Press Escape while deleting a note and try to delete another | Two requests ran and the second failure disappeared. | The pending confirmation stayed open. Only one request ran. A separate 503 test showed an error and allowed retry. |
 | Request the prefixed documentation and schema | Both returned 404. | [Both paths returned 200](tests/test_negotiation.py), matching their canonical URLs. |
 
+The [recovery tests](tests/recovery.spec.ts) also cover an offline delete and pressing Escape immediately after submitting a retry. Both failures kept the dialog open with an error and an enabled retry button.
+
+The [API documentation test](tests/docs.spec.ts) follows each Swagger and ReDoc page to its schema and requests the patient list. Vite initially returned HTML for the schema, then a 404 for the patient list. All four paths now return patient data. To repeat the check with the development stack running, use `BASE_URL=http://localhost:5173 pnpm exec playwright test tests/docs.spec.ts`.
+
 Two earlier limitations also reproduced on 1.0.2. A failed profile refresh on reconnect can discard an open note draft. A note near midnight can show a different day in the local timeline and the UTC summary.
